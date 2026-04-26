@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" sizes="32x32" href="/gemini.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/gemini.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reyansh Verma | Developer & Gamer</title>
+    <style>
+        /* --- GLOBAL & THEME --- */
+        html { scroll-behavior: smooth; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 0;
+            overflow-x: hidden;
+        }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- HERO --- */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            background: radial-gradient(circle at center, #111, #000);
+            padding: 20px;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem); margin: 0;
+            background: linear-gradient(to right, #00d4ff, #00ff88);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .subtitle { color: #888; margin: 15px 0 40px; font-weight: bold; font-size: 1.2rem; }
+        .nav-links { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; }
+        .nav-btn {
+            background: #00d4ff; color: #000; padding: 18px; border-radius: 15px;
+            text-decoration: none; font-weight: 800; transition: 0.3s; text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2); cursor: pointer; border: none;
+        }
+        .nav-btn:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4); }
+
+        /* --- SECTIONS --- */
+        section { padding: 100px 20px; min-height: 100vh; display: flex; align-items: center; }
+        .container { max-width: 900px; margin: auto; width: 100%; }
+        h2 { font-size: 2.2rem; border-left: 6px solid #00d4ff; padding-left: 20px; margin-bottom: 40px; }
+        .card { background: #0a0a0a; padding: 30px; border-radius: 24px; border: 1px solid #1a1a1a; margin-bottom: 25px; }
+
+        /* --- PASS MAKER STYLES --- */
+        #passResult { 
+            background: #111; padding: 25px; border-radius: 15px; font-family: monospace; 
+            font-size: 1.8rem; color: #00ff88; text-align: center; margin-bottom: 10px;
+            border: 1px dashed #333; word-break: break-all;
+        }
+        .strength-meter { height: 6px; background: #222; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+        #strength-bar { height: 100%; width: 0%; transition: 0.5s; }
+        .options-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 30px; }
+        .opt-card { background: #151515; padding: 15px; border-radius: 12px; border: 1px solid #222; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+
+        /* --- GAME BOX COMMON --- */
+        .game-window { 
+            width: 100%; height: 70vh; min-height: 500px; 
+            position: relative; border-radius: 30px; overflow: hidden; 
+            border: 4px solid #1a1a1a; background: #000;
+        }
+        .modal { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); display: none; flex-direction: column; 
+            align-items: center; justify-content: center; z-index: 100; text-align: center;
+        }
+
+        #flappy-canvas { width: 100%; height: 100%; display: block; background: #050505; }
+        #f-score-ui { position: absolute; top: 20px; width: 100%; text-align: center; font-size: 3rem; font-weight: 900; color: #ffcc00; text-shadow: 3px 3px #000; pointer-events: none; z-index: 10; }
+
+        #game-ui { position: absolute; top: 25px; left: 25px; z-index: 10; pointer-events: none; }
+        #dist { font-size: 2.5rem; font-weight: 900; color: #fff; text-shadow: 3px 3px #000; }
+        #dashboard { position: absolute; top: 25px; right: 25px; z-index: 10; display: flex; flex-direction: column; gap: 12px; }
+        .gauge { background: rgba(0,0,0,0.8); padding: 12px; border-radius: 15px; border: 1px solid #333; width: 130px; text-align: center; }
+        #nitro-fill { height: 7px; background: #00d4ff; width: 100%; border-radius: 4px; box-shadow: 0 0 10px #00d4ff; }
+
+        #mobile-ctrl { position: absolute; bottom: 30px; width: 100%; display: none; justify-content: space-between; padding: 0 30px; z-index: 20; }
+        .btn-circle { 
+            width: 85px; height: 85px; background: rgba(255,255,255,0.05); 
+            border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; color: #fff; backdrop-filter: blur(8px);
+        }
+        .btn-circle:active { background: #00ff88; color: #000; transform: scale(0.9); }
+
+        .back-home { display: block; text-align: center; margin-top: 50px; color: #00ff88; text-decoration: none; font-weight: bold; }
+
+        @media (max-width: 768px) { #mobile-ctrl { display: flex; } }
+    </style>
+</head>
+<body>
+
+    <div class="hero" id="home">
+        <h1>REYANSH VERMA</h1>
+        <p class="subtitle">DAV Jhanjharpur | Developer | Pro Gamer</p>
+        <div class="nav-links">
+            <a href="#about" class="nav-btn">👤 ABOUT ME</a>
+            <a href="#passgen" class="nav-btn" style="background:#00ff88; color:#000;">🔐 PASS MAKER</a>
+            <a href="#flappy-section" class="nav-btn" style="background:#ffcc00; color:#000;">🐦 GALAXY FLAPPY</a>
+            <a href="#game" class="nav-btn" style="background: linear-gradient(90deg, #00d4ff, #00ff88);">🏎️ NITRO RACER PRO</a>
+        </div>
+    </div>
+
+    <section id="about" class="reveal">
+        <div class="container">
+            <h2>About Me</h2>
+            <div class="card">
+                <p>🏫 <b>School:</b> M.N jha DAV Public School, Jhanjharpur</p>
+                <p>📍 <b>Status:</b> 11 Years Old | Developer</p>
+                <p>💻 <b>Skills:</b> HTML/CSS, JS, Firebase, Three.js</p>
+            </div>
+            <div class="card">
+                <h3>My Family</h3>
+                <p><b>Mother:</b> Lipi Kumari</p>
+                <p><b>Sister:</b> Tanvika</p>
+                <p><b>Father:</b> Rakesh Kumar Verma</p>
+            </div>
+            <a href="#home" class="back-home">↑ Back to Top</a>
+        </div>
+    </section>
+
+    <section id="passgen" class="reveal" style="background: #050505;">
+        <div class="container">
+            <h2 style="color: #00ff88; border-color: #00ff88;">GALAXY PASS MAKER</h2>
+            <div class="card gen-box">
+                <div id="passResult">••••••••••••</div>
+                <div class="strength-meter"><div id="strength-bar"></div></div>
+                
+                <div class="options-row">
+                    <div class="opt-card">
+                        Len: <input type="number" id="pLen" value="14" min="8" max="32" style="background:none; color:#fff; border:none; width:40px; font-weight:bold;">
+                    </div>
+                    <div class="opt-card"><label><input type="checkbox" id="pNum" checked> Numbers</label></div>
+                    <div class="opt-card"><label><input type="checkbox" id="pSym" checked> Symbols</label></div>
+                </div>
+
+                <div style="display:flex; gap:15px; max-width: 500px; margin: auto;">
+                    <button class="nav-btn" onclick="generatePass()" style="flex:2; background:#00ff88;">GENERATE</button>
+                    <button class="nav-btn" onclick="copyPass()" style="background:#222; color:#fff; flex:1;">COPY</button>
+                </div>
+            </div>
+            <a href="#home" class="back-home">↑ Back to Top</a>
+        </div>
+    </section>
+
+    <section id="flappy-section" class="reveal">
+        <div class="container">
+            <h2 style="color: #ffcc00; border-color: #ffcc00;">Galaxy Flappy</h2>
+            <div class="game-window" id="flappy-box" onclick="flap()">
+                <div id="f-score-ui">0</div>
+                <canvas id="flappy-canvas"></canvas>
+                <div id="f-over" class="modal">
+                    <h1 style="color:#ffcc00;">CRASHED!</h1>
+                    <p style="font-size: 1.5rem;">Score: <span id="f-final-score">0</span></p>
+                    <button class="nav-btn" onclick="resetFlappy()" style="margin-top:20px; background:#ffcc00;">PLAY AGAIN</button>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:10px; color:#555;">Tap or Space to Jump</p>
+        </div>
+    </section>
+
+    <section id="game" class="reveal">
+        <div class="container">
+            <h2>Nitro Racer: Highway</h2>
+            <div class="game-window" id="game-box">
+                <div id="game-ui">
+                    <div id="dist">0</div>
+                    <div style="color: #00d4ff; font-weight: bold; font-size: 0.8rem; letter-spacing: 2px;">METERS</div>
+                </div>
+
+                <div id="dashboard">
+                    <div class="gauge"><span id="spd" style="font-size:1.5rem; font-weight:900;">0</span><br>KM/H</div>
+                    <div class="gauge">NITRO<div style="background:#111; height:6px; margin-top:8px; border-radius:3px;"><div id="nitro-fill"></div></div></div>
+                </div>
+
+                <div id="mobile-ctrl">
+                    <div style="display:flex; gap:15px;"><div class="btn-circle" id="in-l">←</div><div class="btn-circle" id="in-r">→</div></div>
+                    <div style="display:flex; gap:15px;"><div class="btn-circle" id="in-n" style="color:#00d4ff;">BOOST</div><div class="btn-circle" id="in-g" style="border-color:#00ff88;">GAS</div></div>
+                </div>
+
+                <div id="crash" class="modal">
+                    <h1 style="color:#ff4444;">WRECKED!</h1>
+                    <p style="font-size: 1.5rem;">Score: <span id="f-dist">0</span>m</p>
+                    <button class="nav-btn" onclick="location.reload()" style="margin-top:20px;">TRY AGAIN</button>
+                </div>
+                <div id="canvas-container"></div>
+            </div>
+            <a href="#home" class="back-home">↑ Back to Top</a>
+        </div>
+    </section>
+
+    <script type="importmap"> { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } } </script>
+    <script type="module">
+        import * as THREE from 'three';
+
+        // --- PASSWORD GENERATOR LOGIC ---
+        window.generatePass = () => {
+            const len = document.getElementById('pLen').value;
+            const nums = document.getElementById('pNum').checked;
+            const syms = document.getElementById('pSym').checked;
+            
+            let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            if (nums) chars += "0123456789";
+            if (syms) chars += "!@#$%^&*()_+[]{}";
+            
+            let password = "";
+            for (let i = 0; i < len; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            const display = document.getElementById('passResult');
+            display.innerText = password;
+            
+            // Strength Meter Logic
+            const bar = document.getElementById('strength-bar');
+            let strength = (len / 32) * 100;
+            if (nums && syms) strength += 20;
+            bar.style.width = Math.min(strength, 100) + "%";
+            bar.style.background = strength < 40 ? "#ff4444" : strength < 70 ? "#ffcc00" : "#00ff88";
+        };
+
+        window.copyPass = () => {
+            const pass = document.getElementById('passResult').innerText;
+            if(pass.includes('•')) return;
+            navigator.clipboard.writeText(pass);
+            alert("Password Copied to Clipboard!");
+        };
+
+        // --- FLAPPY BIRD ENGINE ---
+        const fCanvas = document.getElementById('flappy-canvas');
+        const fCtx = fCanvas.getContext('2d');
+        let bird, pipes, fScore, fActive, fFrame;
+
+        window.resetFlappy = () => {
+            fCanvas.width = fCanvas.offsetWidth;
+            fCanvas.height = fCanvas.offsetHeight;
+            bird = { x: 50, y: fCanvas.height/2, v: 0, r: 12 };
+            pipes = []; fScore = 0; fActive = true; fFrame = 0;
+            document.getElementById('f-over').style.display = 'none';
+        };
+
+        window.flap = () => { if(fActive) bird.v = -6; };
+
+        function updateFlappy() {
+            if(!fActive) return requestAnimationFrame(updateFlappy);
+            fCtx.clearRect(0,0, fCanvas.width, fCanvas.height);
+            bird.v += 0.25; bird.y += bird.v;
+            fCtx.fillStyle = "#ffcc00";
+            fCtx.beginPath(); fCtx.arc(bird.x, bird.y, bird.r, 0, Math.PI*2); fCtx.fill();
+
+            if(fFrame++ % 90 === 0) {
+                let gap = 160;
+                let h = Math.random() * (fCanvas.height - gap - 100) + 50;
+                pipes.push({ x: fCanvas.width, top: h, bottom: h + gap, passed: false });
+            }
+
+            pipes.forEach((p, i) => {
+                p.x -= 3.5;
+                fCtx.fillStyle = "#00ff88";
+                fCtx.fillRect(p.x, 0, 50, p.top);
+                fCtx.fillRect(p.x, p.bottom, 50, fCanvas.height);
+                if(!p.passed && bird.x > p.x + 50) { fScore++; p.passed = true; }
+                if(bird.x + bird.r > p.x && bird.x - bird.r < p.x + 50) {
+                    if(bird.y - bird.r < p.top || bird.y + bird.r > p.bottom) fActive = false;
+                }
+            });
+
+            if(bird.y > fCanvas.height || bird.y < 0) fActive = false;
+            if(!fActive) {
+                document.getElementById('f-over').style.display = 'flex';
+                document.getElementById('f-final-score').innerText = fScore;
+            }
+            document.getElementById('f-score-ui').innerText = fScore;
+            pipes = pipes.filter(p => p.x > -60);
+            requestAnimationFrame(updateFlappy);
+        }
+
+        // --- NITRO RACER ENGINE ---
+        let scene, camera, renderer, player, traffic = [];
+        let speed = 0, distance = 0, nitro = 100, active = true;
+        const keys = { w: false, a: false, d: false, space: false };
+
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toLowerCase();
+            if(k === 'w' || k === 'arrowup') keys.w = true;
+            if(k === 'a' || k === 'arrowleft') keys.a = true;
+            if(k === 'd' || k === 'arrowright') keys.d = true;
+            if(e.code === 'Space') { keys.space = true; flap(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if(k === 'w' || k === 'arrowup') keys.w = false;
+            if(k === 'a' || k === 'arrowleft') keys.a = false;
+            if(k === 'd' || k === 'arrowright') keys.d = false;
+            if(e.code === 'Space') keys.space = false;
+        });
+
+        const bind = (id, k) => {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.ontouchstart = (e) => { e.preventDefault(); keys[k] = true; if(k==='space') flap(); };
+            el.ontouchend = (e) => { e.preventDefault(); keys[k] = false; };
+        };
+        bind('in-l', 'a'); bind('in-r', 'd'); bind('in-g', 'w'); bind('in-n', 'space');
+
+        function createCar(color, playerMode = false) {
+            const group = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 4.5), new THREE.MeshStandardMaterial({color, metalness:0.7}));
+            body.position.y = 0.5; group.add(body);
+            if(playerMode) {
+                const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.7), new THREE.MeshStandardMaterial({color}));
+                spoiler.position.set(0, 1.3, 1.8); group.add(spoiler);
+            }
+            return group;
+        }
+
+        function init() {
+            const box = document.getElementById('game-box');
+            scene = new THREE.Scene(); scene.background = new THREE.Color(0x050505);
+            camera = new THREE.PerspectiveCamera(60, box.clientWidth/box.clientHeight, 0.1, 1000);
+            camera.position.set(0, 7, 16); camera.lookAt(0, 2, -5);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(box.clientWidth, box.clientHeight);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.5), new THREE.DirectionalLight(0xffffff, 1.5));
+
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(22, 1000), new THREE.MeshStandardMaterial({color: 0x111111}));
+            road.rotation.x = -Math.PI/2; scene.add(road);
+
+            player = createCar(0x00d4ff, true); scene.add(player);
+            animate();
+            setInterval(() => { if(active) spawnNPC(); }, 1000);
+            resetFlappy(); updateFlappy();
+        }
+
+        function spawnNPC() {
+            const npc = createCar(new THREE.Color(`hsl(${Math.random()*360}, 70%, 50%)`));
+            npc.position.set((Math.random() - 0.5) * 18, 0, -500);
+            scene.add(npc); traffic.push(npc);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(active) {
+                let target = keys.space && nitro > 0 ? 330 : (keys.w ? 210 : 0);
+                if(keys.space && nitro > 0) nitro -= 0.5; else if(nitro < 100) nitro += 0.15;
+                speed += (target - speed) * 0.06; distance += speed/60;
+                document.getElementById('spd').innerText = Math.floor(speed);
+                document.getElementById('dist').innerText = Math.floor(distance);
+                document.getElementById('nitro-fill').style.width = nitro + "%";
+                if(keys.a && player.position.x > -9) player.position.x -= 0.35;
+                if(keys.d && player.position.x < 9) player.position.x += 0.35;
+
+                traffic.forEach((n, i) => {
+                    n.position.z += speed/60;
+                    if(n.position.z > 30) { scene.remove(n); traffic.splice(i, 1); }
+                    if(player.position.distanceTo(n.position) < 3) {
+                        active = false;
+                        document.getElementById('crash').style.display = 'flex';
+                        document.getElementById('f-dist').innerText = Math.floor(distance);
+                    }
+                });
+            }
+            renderer.render(scene, camera);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('active'); });
+        });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        init();
+    </script>
+</body>
+</html>
